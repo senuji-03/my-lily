@@ -8,7 +8,7 @@
   html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 62%,#4a1030 0%,#240a1a 45%,#0a0309 100%);overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#fff}
   canvas{display:block;cursor:grab;touch-action:none}
   canvas:active{cursor:grabbing}
-  #title{position:fixed;left:0;right:0;top:28px;text-align:center;font-size:clamp(24px,4vw,44px);font-style:italic;pointer-events:none;
+  #title{opacity:0;transform:translateY(-8px);position:fixed;left:0;right:0;top:28px;text-align:center;font-size:clamp(24px,4vw,44px);font-style:italic;pointer-events:none;
          color:#ffe3f1;text-shadow:0 0 18px #ff5fa8aa,0 2px 10px #000}
   #title span{color:#ff8cc6}
   #code{position:fixed;left:24px;bottom:24px;width:min(380px,calc(100vw - 48px));box-sizing:border-box;padding:0 0 12px;
@@ -36,7 +36,6 @@
 </head>
 <body>
 <div id="title">I love you for <span>6700</span> times ♡</div>
-<div id="code"></div>
 <div id="tap">tap to bloom ♡<small>or scroll</small></div>
 <div id="hint">drag to rotate · scroll to zoom<br>double-click to zoom into the words</div>
 
@@ -226,20 +225,7 @@ function animate(pts,t,sway){
   a.needsUpdate=true;
 }
 
-/* ---------- typing panel ---------- */
 const t0=performance.now();
-const code=document.getElementById('code');
-let line=0;
-function typeLine(){
-  const rows=[];
-  for(let i=line-3;i<=line;i++){
-    if(i<0)continue; const [l,p]=LOVE[i%LOVE.length];
-    rows.push(`<div class="row${i===line?' cur':''}"><em>${String(49+i%LOVE.length).padStart(2)}</em>[<b>'${l}'</b>, <i>'${p}'</i>],${i===line?'▏':''}</div>`);
-  }
-  code.innerHTML='<div class="bar"><u style="background:#ff5f57"></u><u style="background:#febc2e"></u><u style="background:#28c840"></u>&nbsp; index.html</div>'+rows.join('');
-  line++;
-}
-setInterval(typeLine,420); typeLine();
 
 /* ---------- interaction ---------- */
 let started=false,spinT=0,spinPrev=0,want=0,prog=0,hT=0,last=performance.now(),zs=7.2*1,drag=false,px=0,py=0,vy=.004,auto=true,zoom=7.2;
@@ -280,6 +266,7 @@ el.addEventListener('dblclick',()=>{if(prog<.999)return; zoom=zoom>4?2:7.2});   
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
 if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').innerHTML='drag to rotate · pinch to zoom<br>zoom in to read the words';
 
+const titleEl=document.getElementById('title');
 /* ---------- bloom state ---------- */
 function trigger(){ if(!started){started=true;spinT=0;spinPrev=0;} }
 function placePetal(pt,e){                              // closed petals sit on a ring around the axis, then slide out + twist as they open
@@ -320,6 +307,8 @@ function frame(now){
     reveal.forEach(r=>{r.visible=se>.02; r.scale.setScalar(.25+.75*se)});
     if(prog>=.999)document.body.classList.add('open');
   }
+  const ti=ease(clamp((prog-.25)/.6,0,1));                              // caption fades in with the bloom
+  titleEl.style.opacity=ti; titleEl.style.transform=`translateY(${(1-ti)*-8}px)`;
   hT+=dt*(1+5*rate);                                                    // hearts rush upward while it blooms
   hearts.material.opacity=.9*clamp(prog*1.8,0,1);
   sparks.material.opacity=.9*(.3+.7*clamp(prog*2,0,1));
