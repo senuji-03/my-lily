@@ -28,7 +28,7 @@
   #tap{position:fixed;left:0;right:0;top:92px;text-align:center;font:italic 22px Georgia,serif;color:#ffd0e8;letter-spacing:1px;pointer-events:none;
        text-shadow:0 0 16px #ff5fa8;animation:pulse 2s ease-in-out infinite;transition:opacity 1s}
   #tap small{display:block;font:12px system-ui,sans-serif;opacity:.65;letter-spacing:.5px;margin-top:6px;animation:none}
-  body.open #tap{opacity:0;animation:none}
+  body.started #tap{opacity:0;animation:none;transition:opacity .35s}
   @keyframes pulse{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(1.06);opacity:1}}
   @media (max-width:640px){#title{top:20px;padding:0 12px}#tap{top:84px;font-size:19px}}
   @media (max-height:560px),(max-width:640px){#code{display:none}#hint{left:0;right:0;text-align:center}}
@@ -268,7 +268,7 @@ if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').innerH
 
 const titleEl=document.getElementById('title');
 /* ---------- bloom state ---------- */
-function trigger(){ if(!started){started=true;spinT=0;spinPrev=0;} }
+function trigger(){ if(!started){started=true;spinT=0;spinPrev=0;document.body.classList.add('started');} }
 function placePetal(pt,e){                              // closed petals sit on a ring around the axis, then slide out + twist as they open
   const ry=pt.mesh.userData.rotY+(1-e)*.25, r=(pt.closed.r||0)*(1-e);
   pt.mesh.rotation.y=ry; pt.mesh.position.set(Math.sin(ry)*r,pt.mesh.position.y,Math.cos(ry)*r);
